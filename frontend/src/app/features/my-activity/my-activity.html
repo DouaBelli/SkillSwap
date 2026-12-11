@@ -102,11 +102,63 @@
 
         <button
           class="confirm-button"
-          [disabled]="!cancelReason.trim() || cancelReason.trim().length > 500"
+          [disabled]="submitting || !cancelReason.trim() || cancelReason.trim().length > 500"
           (click)="confirmCancel()"
         >
           Confirm Cancellation
         </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (showRejectDialog()) {
+  <div class="dialog-overlay">
+    <div class="cancel-dialog">
+      <h2>Reject Request</h2>
+
+      <p>You can tell the student why (optional).</p>
+
+      <textarea
+        [(ngModel)]="rejectReason"
+        placeholder="Reason (optional)..."
+        rows="4"
+        maxlength="500"
+      >
+      </textarea>
+
+      <div class="dialog-actions"><button class="confirm-button" [disabled]="submitting" (click)="submitReject()">Reject Request</button>
+        <button class="cancel-button" (click)="closeRejectDialog()">Go Back</button>
+        
+      </div>
+    </div>
+  </div>
+}
+
+@if (showConfirmDialog()) {
+  <div class="dialog-overlay">
+    <div class="cancel-dialog">
+      <h2>Confirm Service</h2>
+
+      <p>Rate the help you received (optional).</p>
+
+      <div class="star-row" role="group" aria-label="Rating">
+        @for (n of stars; track n) {
+          <button
+            type="button"
+            class="star"
+            [class.filled]="n <= rating"
+            [attr.aria-label]="n + ' star' + (n > 1 ? 's' : '')"
+            (click)="setRating(n)"
+          >
+            &#9733;
+          </button>
+        }
+      </div>
+
+      <div class="dialog-actions">
+        <button class="cancel-button" (click)="closeConfirmDialog()">Go Back</button>
+        <button class="confirm-button" [disabled]="submitting" (click)="submitConfirm()">Confirm Service</button>
       </div>
     </div>
   </div>

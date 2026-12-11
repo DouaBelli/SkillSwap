@@ -279,3 +279,24 @@
     flex: 1;
   }
 }
+.star-row {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin: 12px 0 20px;
+}
+
+.star {
+  background: none;
+  border: none;
+  font-size: 2rem;
+  line-height: 1;
+  color: #cbd5e1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.star:hover,
+.star.filled {
+  color: #f59e0b;
+}
