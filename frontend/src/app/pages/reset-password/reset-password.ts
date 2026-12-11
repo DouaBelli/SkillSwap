@@ -8,31 +8,37 @@ import { AuthApi } from '../../core/auth-api';
   selector: 'app-reset-password',
   imports: [FormsModule, RouterLink],
   template: `
-    <h1>Reset password</h1>
-    @if (step() === 1) {
-      <form (ngSubmit)="sendCode()">
-        <label>University email
-          <input type="email" name="email" [(ngModel)]="email" required />
-        </label>
-        @if (error()) { <p class="error">{{ error() }}</p> }
-        <button type="submit" [disabled]="busy()">Send code</button>
-      </form>
-    } @else {
-      <p>Enter the 6-digit code for {{ email }} and choose a new password.</p>
-      <form (ngSubmit)="reset()">
-        <label>Code
-          <input name="code" [(ngModel)]="code" maxlength="6" inputmode="numeric" required />
-        </label>
-        <label>New password (min 8 characters)
-          <input type="password" name="newPassword" [(ngModel)]="newPassword" minlength="8" required />
-        </label>
-        @if (info()) { <p class="success">{{ info() }}</p> }
-        @if (error()) { <p class="error">{{ error() }}</p> }
-        <button type="submit" [disabled]="busy()">Change password</button>
-      </form>
-      <button type="button" (click)="sendCode()">Resend code</button>
-    }
-    <p><a routerLink="/login">Back to login</a></p>
+    <main class="auth-page">
+      <section class="auth-card">
+        <div class="auth-brand">SkillSwap</div>
+        <h1>Reset password</h1>
+        @if (step() === 1) {
+          <p class="auth-sub">We will send a 6-digit code to your university email.</p>
+          <form (ngSubmit)="sendCode()">
+            <label class="auth-field"><span>University email</span>
+              <input type="email" name="email" [(ngModel)]="email" placeholder="name@alexu.edu.eg" required />
+            </label>
+            @if (error()) { <p class="auth-alert error">{{ error() }}</p> }
+            <button type="submit" class="auth-btn" [disabled]="busy()">Send code</button>
+          </form>
+        } @else {
+          <p class="auth-sub">Enter the code for {{ email }} and choose a new password.</p>
+          <form (ngSubmit)="reset()">
+            <label class="auth-field auth-code"><span>Code</span>
+              <input name="code" [(ngModel)]="code" maxlength="6" inputmode="numeric" placeholder="000000" required />
+            </label>
+            <label class="auth-field"><span>New password (min 8 characters)</span>
+              <input type="password" name="newPassword" [(ngModel)]="newPassword" minlength="8" required />
+            </label>
+            @if (info()) { <p class="auth-alert success">{{ info() }}</p> }
+            @if (error()) { <p class="auth-alert error">{{ error() }}</p> }
+            <button type="submit" class="auth-btn" [disabled]="busy()">Change password</button>
+          </form>
+          <button type="button" class="auth-btn secondary" (click)="sendCode()">Resend code</button>
+        }
+        <div class="auth-links"><a routerLink="/login">Back to login</a></div>
+      </section>
+    </main>
   `,
 })
 export class ResetPassword {
