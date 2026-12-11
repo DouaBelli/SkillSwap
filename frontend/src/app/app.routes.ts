@@ -14,7 +14,7 @@ import { Login } from './pages/login/login';
 import { ResetPassword } from './pages/reset-password/reset-password';
 
 import { MyActivity } from './features/my-activity/my-activity';
-import { RequestHelpPreview } from './features/offers/components/request-help-preview/request-help-preview';
+
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'offers' },
@@ -31,10 +31,9 @@ export const routes: Routes = [
   { path: 'offers/:id/edit', component: PostOffer, canActivate: [authGuard] },
   { path: 'offers/:id', component: OfferDetails, canActivate: [authGuard] },
 
-  // My Activity and Request Help
+  // My Activity 
   { path: 'my-activity', component: MyActivity, canActivate: [authGuard] },
-  { path: 'request-help', component: RequestHelpPreview, canActivate: [authGuard] },
-
+  
   // Screens still to be built (replace Placeholder with the real component later)
   { path: 'credits', component: Placeholder, canActivate: [authGuard],
     data: { title: 'My credits and certificates', owner: 'Person 2' } },
