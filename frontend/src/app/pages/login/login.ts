@@ -10,28 +10,69 @@ import { Session } from '../../core/session';
   selector: 'app-login',
   imports: [FormsModule, RouterLink],
   template: `
-    <h1>Log in</h1>
-    @if (verified) { <p class="success">Email verified. You can log in now.</p> }
-    @if (reset) { <p class="success">Password changed. Please log in.</p> }
-    <form (ngSubmit)="submit()">
-      <label>Email <input type="email" name="email" [(ngModel)]="email" required /></label>
-      <label>Password <input type="password" name="password" [(ngModel)]="password" required /></label>
-      @if (error()) { <p class="error">{{ error() }}</p> }
-      <button type="submit" [disabled]="busy()">Log in</button>
-    </form>
-    <p><a routerLink="/register">Create an account</a></p><p><a routerLink="/reset-password">Forgot password?</a></p>
+    <main class="auth-page">
+      <section class="auth-card">
+        <div class="auth-brand">SkillSwap</div>
+        <h1>Welcome back</h1>
+        <p class="auth-sub">Log in to find help or volunteer your skills.</p>
+
+        @if (verified) {
+          <p class="auth-alert success">Email verified. You can log in now.</p>
+        }
+        @if (reset) {
+          <p class="auth-alert success">Password changed. Please log in.</p>
+        }
+
+        <form (ngSubmit)="submit()">
+          <label class="auth-field">
+            <span>University email</span>
+            <input type="email" name="email" [(ngModel)]="email"
+                   placeholder="name@alexu.edu.eg" autocomplete="email" required />
+          </label>
+
+          <label class="auth-field">
+            <span>Password</span>
+            <div class="auth-password">
+              <input [type]="showPassword() ? 'text' : 'password'" name="password"
+                     [(ngModel)]="password" placeholder="Your password"
+                     autocomplete="current-password" required />
+              <button type="button" class="auth-toggle" (click)="showPassword.set(!showPassword())">
+                {{ showPassword() ? 'Hide' : 'Show' }}
+              </button>
+            </div>
+          </label>
+
+          @if (error()) {
+            <p class="auth-alert error">{{ error() }}</p>
+          }
+
+          <button type="submit" class="auth-btn" [disabled]="busy()">
+            {{ busy() ? 'Logging in...' : 'Log in' }}
+          </button>
+        </form>
+
+        <div class="auth-links">
+          <a routerLink="/reset-password">Forgot password?</a>
+          <a routerLink="/register">Create an account</a>
+        </div>
+      </section>
+    </main>
   `,
 })
 export class Login {
   private readonly api = inject(AuthApi);
   private readonly session = inject(Session);
   private readonly router = inject(Router);
-  verified = !!inject(ActivatedRoute).snapshot.queryParamMap.get('verified');
-  reset = !!inject(ActivatedRoute).snapshot.queryParamMap.get('reset');
+  private readonly route = inject(ActivatedRoute);
+
+  verified = !!this.route.snapshot.queryParamMap.get('verified');
+  reset = !!this.route.snapshot.queryParamMap.get('reset');
+
   email = '';
   password = '';
   error = signal('');
   busy = signal(false);
+  showPassword = signal(false);
 
   submit() {
     this.busy.set(true);

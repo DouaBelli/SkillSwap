@@ -8,32 +8,40 @@ import { AuthApi } from '../../core/auth-api';
   selector: 'app-register',
   imports: [FormsModule, RouterLink],
   template: `
-    <h1>Create account</h1>
-    <form (ngSubmit)="submit()">
-      <label>University email
-        <input type="email" name="email" [(ngModel)]="email" required />
-      </label>
-      <label>Password (min 8 characters)
-        <input type="password" name="password" [(ngModel)]="password" minlength="8" required />
-      </label>
-      <label>Full name
-        <input name="fullName" [(ngModel)]="fullName" required />
-      </label>
-      <label>Department
-        <select name="department" [(ngModel)]="departmentId" required>
-          <option [ngValue]="null" disabled>Choose...</option>
-          @for (d of departments(); track d.id) {
-            <option [ngValue]="d.id">{{ d.name }}</option>
-          }
-        </select>
-      </label>
-      <label>Year of study
-        <input type="number" name="year" [(ngModel)]="year" min="1" max="6" required />
-      </label>
-      @if (error()) { <p class="error">{{ error() }}</p> }
-      <button type="submit" [disabled]="busy()">Register</button>
-    </form>
-    <p>Already have an account? <a routerLink="/login">Log in</a></p>
+    <main class="auth-page">
+      <section class="auth-card">
+        <div class="auth-brand">SkillSwap</div>
+        <h1>Create your account</h1>
+        <p class="auth-sub">Join your university community of helpers.</p>
+        <form (ngSubmit)="submit()">
+          <label class="auth-field"><span>University email</span>
+            <input type="email" name="email" [(ngModel)]="email" placeholder="name@alexu.edu.eg" required />
+          </label>
+          <label class="auth-field"><span>Password (min 8 characters)</span>
+            <input type="password" name="password" [(ngModel)]="password" minlength="8" required />
+          </label>
+          <label class="auth-field"><span>Full name</span>
+            <input name="fullName" [(ngModel)]="fullName" required />
+          </label>
+          <label class="auth-field"><span>Department</span>
+            <select name="department" [(ngModel)]="departmentId" required>
+              <option [ngValue]="null" disabled>Choose...</option>
+              @for (d of departments(); track d.id) {
+                <option [ngValue]="d.id">{{ d.name }}</option>
+              }
+            </select>
+          </label>
+          <label class="auth-field"><span>Year of study</span>
+            <input type="number" name="year" [(ngModel)]="year" min="1" max="6" required />
+          </label>
+          @if (error()) { <p class="auth-alert error">{{ error() }}</p> }
+          <button type="submit" class="auth-btn" [disabled]="busy()">
+            {{ busy() ? 'Creating...' : 'Register' }}
+          </button>
+        </form>
+        <div class="auth-links"><span>Already have an account?</span><a routerLink="/login">Log in</a></div>
+      </section>
+    </main>
   `,
 })
 export class Register implements OnInit {

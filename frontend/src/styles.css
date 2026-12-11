@@ -1,1 +1,94 @@
-/* You can add global styles to this file, and also import other style files */
+/* ===== Auth screens: blue theme ===== */
+:root {
+  --blue-50: #eff6ff;
+  --blue-100: #dbeafe;
+  --blue-200: #bfdbfe;
+  --blue-500: #3b82f6;
+  --blue-600: #2563eb;
+  --blue-700: #1d4ed8;
+  --blue-900: #1e3a8a;
+}
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 50%, #e0f2fe 100%);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #1e293b;
+}
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  background: #fff;
+  border-radius: 20px;
+  padding: 36px 32px;
+  box-shadow: 0 20px 50px rgba(37, 99, 235, 0.15), 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+.auth-brand {
+  display: inline-block;
+  font-weight: 800;
+  color: var(--blue-700);
+  background: var(--blue-100);
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 20px;
+}
+.auth-card h1 { font-size: 1.7rem; margin: 0 0 6px; color: var(--blue-900); }
+.auth-sub { margin: 0 0 24px; color: #64748b; font-size: 0.95rem; }
+.auth-field { display: block; margin-bottom: 16px; }
+.auth-field > span { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #334155; }
+.auth-field input, .auth-field select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  font-size: 1rem;
+  border: 1.5px solid var(--blue-200);
+  border-radius: 12px;
+  background: var(--blue-50);
+  color: #0f172a;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.auth-field input:focus, .auth-field select:focus {
+  outline: none;
+  border-color: var(--blue-500);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+}
+.auth-password { position: relative; }
+.auth-password input { padding-right: 64px; }
+.auth-toggle {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  border: none; background: transparent; color: var(--blue-600);
+  font-weight: 600; font-size: 0.85rem; cursor: pointer;
+}
+.auth-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 13px;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, var(--blue-600), var(--blue-500));
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+  transition: transform 0.1s, box-shadow 0.15s, opacity 0.15s;
+}
+.auth-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(37, 99, 235, 0.4); }
+.auth-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.auth-btn.secondary {
+  background: #fff; color: var(--blue-700);
+  border: 1.5px solid var(--blue-200); box-shadow: none;
+}
+.auth-alert { padding: 11px 14px; border-radius: 12px; font-size: 0.9rem; margin: 0 0 16px; }
+.auth-alert.error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.auth-alert.success { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+.auth-links { margin-top: 22px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 0.9rem; }
+.auth-links a { color: var(--blue-600); font-weight: 600; text-decoration: none; }
+.auth-links a:hover { text-decoration: underline; }
+.auth-code input { text-align: center; font-size: 1.5rem; letter-spacing: 0.4em; }
+@media (max-width: 480px) { .auth-card { padding: 28px 20px; border-radius: 16px; } }
