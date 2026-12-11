@@ -101,7 +101,13 @@ public class OfferDao {
                 """, b.categoryId(), b.title().trim(), b.description().trim(),
                 b.availability().trim(), b.helpMethod().trim(), offerId);
     }
-
+    /** How many PENDING requests an offer has. Must be read BEFORE hiding the offer. */
+    public int countPendingRequests(Integer offerId) {
+        Integer n = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM service_request WHERE offer_id = ? AND status = 'PENDING'",
+                Integer.class, offerId);
+        return n == null ? 0 : n;
+    }
     public void hide(Integer offerId) {
         jdbc.update("UPDATE service_offer SET status = 'HIDDEN' WHERE offer_id = ?", offerId);
     }
