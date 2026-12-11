@@ -39,9 +39,23 @@
           }
         } @else {
           <button type="button" class="btn btn-primary" (click)="openRequest()">Request help</button>
+          <button type="button" class="btn btn-secondary"
+                  (click)="openReport('OFFER', o.offerId, 'Report this offer')">Report offer</button>
+          <button type="button" class="btn btn-secondary"
+                  (click)="openReport('USER', o.volunteerId, 'Report ' + o.volunteerName)">Report volunteer</button>
         }
       </div>
     </div>
+  }
+
+  @if (reportTarget(); as t) {
+    <app-report-dialog
+      [type]="t.type"
+      [targetId]="t.id"
+      [heading]="t.heading"
+      (closed)="reportTarget.set(null)"
+      (reported)="onReported($event)"
+    />
   }
 
   @if (showRequest()) {

@@ -1,0 +1,42 @@
+.credits-total {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.credits-number {
+  min-width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--blue-700);
+  background: var(--blue-100);
+}
+
+.progress {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--blue-100);
+  overflow: hidden;
+  margin: 4px 0 10px;
+}
+
+.progress-bar {
+  height: 100%;
+  background: var(--blue-600);
+  transition: width 0.3s ease;
+}
+
+.section-title {
+  margin-top: 26px;
+}
+
+@media (max-width: 520px) {
+  .credits-total {
+    flex-direction: column;
+    text-align: center;
+  }
+}

@@ -8,6 +8,7 @@ import {
   RequestService,
   RequestView,
 } from '../../core/services/request/request.service';
+import { ReportDialog } from '../../shared/report-dialog/report-dialog';
 
 interface ActivityRequest {
   requestId: number;
@@ -15,13 +16,14 @@ interface ActivityRequest {
   studentName: string;
   message: string;
   status: string;
+  performedAt: string | null;
   role: 'REQUESTER' | 'VOLUNTEER';
   actions: string[];
 }
 
 @Component({
   selector: 'app-my-activity',
-  imports: [NgClass, FormsModule],
+  imports: [NgClass, FormsModule, ReportDialog],
   templateUrl: './my-activity.html',
   styleUrl: './my-activity.css',
 })
@@ -39,6 +41,10 @@ export class MyActivity implements OnInit {
   rating = 0;
   submitting = false;
   readonly stars = [1, 2, 3, 4, 5];
+
+  // Report pop-up (report the other person, or "Report no confirmation")
+  reportTarget = signal<{ requestId: number; noConfirmation: boolean; heading: string } | null>(null);
+  reportNotice = '';
 
   sentRequests: ActivityRequest[] = [];
   receivedRequests: ActivityRequest[] = [];
@@ -85,6 +91,7 @@ export class MyActivity implements OnInit {
       studentName: request.role === 'REQUESTER' ? request.volunteerName : request.requesterName,
       message: request.message ?? '',
       status: request.status,
+      performedAt: request.performedAt ?? null,
       role: request.role as 'REQUESTER' | 'VOLUNTEER',
       actions: request.actions ?? [],
     };
@@ -163,6 +170,29 @@ export class MyActivity implements OnInit {
 
   private updateRequest(request: ActivityRequest, updatedRequest: RequestView): void {
     Object.assign(request, this.mapRequest(updatedRequest));
+  }
+
+  // ----- Report -----
+  /** The volunteer can report a missing confirmation 7 days after "Service performed". */
+  canReportNoConfirmation(request: ActivityRequest): boolean {
+    if (request.role !== 'VOLUNTEER' || request.status !== 'PERFORMED' || !request.performedAt) {
+      return false;
+    }
+    return Date.now() - Date.parse(request.performedAt) >= 7 * 24 * 60 * 60 * 1000;
+  }
+
+  openReport(request: ActivityRequest, noConfirmation: boolean): void {
+    this.reportNotice = '';
+    this.reportTarget.set({
+      requestId: request.requestId,
+      noConfirmation,
+      heading: noConfirmation ? 'Report no confirmation' : 'Report this request',
+    });
+  }
+
+  onReported(message: string): void {
+    this.reportTarget.set(null);
+    this.reportNotice = message;
   }
 
   // ----- Reject -----

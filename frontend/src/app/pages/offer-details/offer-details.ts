@@ -4,11 +4,13 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { errorMessage } from '../../core/api';
 import { OfferApi } from '../../offers/offer-api';
 import { OfferView } from '../../offers/offer-models';
+import { ReportType } from '../../reports/report-api';
+import { ReportDialog } from '../../shared/report-dialog/report-dialog';
 
 /** Offer details: the whole offer, Request help for students, Edit and Hide for the owner. */
 @Component({
   selector: 'app-offer-details',
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, ReportDialog],
   templateUrl: './offer-details.html',
 })
 export class OfferDetails {
@@ -25,6 +27,9 @@ export class OfferDetails {
   protected readonly requestMessage = signal('');
   protected readonly requestError = signal('');
   protected readonly sending = signal(false);
+
+  // Report pop-up: what is being reported (the offer or its volunteer)
+  protected readonly reportTarget = signal<{ type: ReportType; id: number; heading: string } | null>(null);
 
   constructor() {
     this.api.get(this.id).subscribe({
@@ -63,6 +68,16 @@ export class OfferDetails {
         this.requestError.set(errorMessage(e));
       },
     });
+  }
+
+  protected openReport(type: ReportType, id: number, heading: string): void {
+    this.reportTarget.set({ type, id, heading });
+  }
+
+  protected onReported(message: string): void {
+    this.reportTarget.set(null);
+    this.error.set('');
+    this.notice.set(message);
   }
 
   protected hide(): void {
