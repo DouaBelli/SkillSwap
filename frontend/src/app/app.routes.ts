@@ -14,6 +14,8 @@ import { Login } from './pages/login/login';
 import { ResetPassword } from './pages/reset-password/reset-password';
 
 import { MyActivity } from './features/my-activity/my-activity';
+import { MyCredits } from './pages/my-credits/my-credits';
+import { AdminReports } from './pages/admin-reports/admin-reports';
 
 
 export const routes: Routes = [
@@ -35,12 +37,10 @@ export const routes: Routes = [
   { path: 'my-activity', component: MyActivity, canActivate: [authGuard] },
   
   // Screens still to be built (replace Placeholder with the real component later)
-  { path: 'credits', component: Placeholder, canActivate: [authGuard],
-    data: { title: 'My credits and certificates', owner: 'Person 2' } },
+  { path: 'credits', component: MyCredits, canActivate: [authGuard] },
   { path: 'profile/:id', component: Placeholder, canActivate: [authGuard],
     data: { title: 'Profile', owner: 'Person 1' } },
-  { path: 'admin', component: Placeholder, canActivate: [adminGuard],
-    data: { title: 'Admin reports', owner: 'Person 1' } },
+  { path: 'admin', component: AdminReports, canActivate: [adminGuard] },
 
   // Anything else
   { path: '**', component: Placeholder, data: { title: 'Page not found', owner: 'nobody' } },

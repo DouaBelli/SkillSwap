@@ -1,0 +1,38 @@
+.tabs {
+  margin-bottom: 16px;
+}
+
+.report-note {
+  margin: 8px 0 12px;
+  padding: 8px 12px;
+  background: var(--blue-50);
+  border-radius: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tag-warn {
+  background: #fef3c7;
+  color: #92400e;
+  margin-left: 6px;
+}
+
+.choice {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.choice:has(input:checked) {
+  border-color: var(--blue-600);
+  background: var(--blue-50);
+}
+
+.choice input {
+  margin-top: 4px;
+}

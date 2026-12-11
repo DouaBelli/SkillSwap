@@ -1,0 +1,76 @@
+<section class="page">
+  <h1>My credits and certificates</h1>
+
+  @if (error()) {
+    <div class="alert alert-error">{{ error() }}</div>
+  }
+  @if (notice()) {
+    <div class="alert alert-success">{{ notice() }}</div>
+  }
+
+  @if (loading()) {
+    <p class="muted">Loading your credits...</p>
+  } @else if (summary(); as s) {
+    <div class="card credits-total">
+      <div class="credits-number">{{ s.totalCredits }}</div>
+      <div>
+        <h2>{{ s.totalCredits === 1 ? 'credit' : 'credits' }} earned</h2>
+        @if (s.nextMilestone !== null) {
+          <p class="muted">
+            {{ s.creditsToNext }} more {{ s.creditsToNext === 1 ? 'credit' : 'credits' }} for your
+            {{ s.nextMilestone }}-credit certificate.
+          </p>
+        } @else {
+          <p class="muted">You earned every certificate. Thank you for helping!</p>
+        }
+      </div>
+    </div>
+
+    @if (s.nextMilestone !== null) {
+      <div class="progress" role="progressbar" [attr.aria-valuenow]="progress()"
+           aria-valuemin="0" aria-valuemax="100" aria-label="Progress to the next certificate">
+        <div class="progress-bar" [style.width.%]="progress()"></div>
+      </div>
+    }
+
+    <h2 class="section-title">Certificates</h2>
+    @if (s.certificates.length === 0) {
+      <p class="muted">
+        No certificates yet. You get one at 10, 25 and 50 credits. Each service a student
+        confirms gives you 1 credit.
+      </p>
+    }
+    @for (cert of s.certificates; track cert.certificateId) {
+      <div class="card row-between">
+        <div>
+          <h2>{{ cert.title }}</h2>
+          <p class="muted small">Issued on {{ cert.issuedAt | date: 'mediumDate' }}</p>
+        </div>
+        <button type="button" class="btn btn-primary"
+                [disabled]="downloadingId() === cert.certificateId"
+                (click)="download(cert)">
+          {{ downloadingId() === cert.certificateId ? 'Preparing...' : 'Download PDF' }}
+        </button>
+      </div>
+    }
+
+    <h2 class="section-title">Credit history</h2>
+    @if (s.history.length === 0) {
+      <p class="muted">
+        No credits yet. Post an offer and accept requests. A credit is added when the student
+        confirms your help.
+      </p>
+    }
+    @for (item of s.history; track item.transactionId) {
+      <div class="card row-between">
+        <div>
+          <h2>{{ item.offerTitle }}</h2>
+          <p class="muted small">
+            You helped {{ item.studentName }} on {{ item.earnedAt | date: 'mediumDate' }}
+          </p>
+        </div>
+        <span class="tag">+{{ item.credits }}</span>
+      </div>
+    }
+  }
+</section>

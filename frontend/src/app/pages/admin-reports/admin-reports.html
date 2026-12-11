@@ -1,0 +1,155 @@
+<section class="page">
+  <h1>Admin reports</h1>
+
+  @if (error()) {
+    <div class="alert alert-error" role="alert">{{ error() }}</div>
+  }
+  @if (notice()) {
+    <div class="alert alert-success" role="status">{{ notice() }}</div>
+  }
+
+  <div class="row tabs" role="tablist">
+    <button type="button" class="chip" role="tab" [class.chip-active]="tab() === 'open'"
+            (click)="selectTab('open')">Open reports ({{ openReports().length }})</button>
+    <button type="button" class="chip" role="tab" [class.chip-active]="tab() === 'resolved'"
+            (click)="selectTab('resolved')">Resolved</button>
+    <button type="button" class="chip" role="tab" [class.chip-active]="tab() === 'blocked'"
+            (click)="selectTab('blocked')">Blocked users ({{ blocks().length }})</button>
+  </div>
+
+  @if (loading()) {
+    <p class="muted">Loading...</p>
+  }
+
+  <!-- Open reports -->
+  @if (tab() === 'open' && !loading()) {
+    @if (openReports().length === 0) {
+      <p class="muted">No open reports. Everything is reviewed.</p>
+    }
+    @for (r of openReports(); track r.reportId) {
+      <div class="card">
+        <div class="row-between">
+          <h2>{{ targetText(r) }}</h2>
+          <span class="tag">{{ reasonLabel(r.reasonCode) }}</span>
+        </div>
+        <p class="muted">
+          Reported user: <strong>{{ r.reportedUserName }}</strong>
+          @if (r.reportedBlocked) {
+            <span class="tag tag-warn">Already blocked</span>
+          }
+        </p>
+        <p class="muted small">Reported by {{ r.reporterName }} on {{ r.createdAt | date: 'medium' }}</p>
+        @if (r.note) {
+          <p class="report-note">{{ r.note }}</p>
+        }
+        <button type="button" class="btn btn-primary" (click)="openReview(r)">Review</button>
+      </div>
+    }
+  }
+
+  <!-- Resolved reports -->
+  @if (tab() === 'resolved') {
+    @if (resolvedReports().length === 0) {
+      <p class="muted">No resolved reports yet.</p>
+    }
+    @for (r of resolvedReports(); track r.reportId) {
+      <div class="card">
+        <div class="row-between">
+          <h2>{{ targetText(r) }}</h2>
+          <span class="tag">{{ actionText(r.resolutionAction) }}</span>
+        </div>
+        <p class="muted">
+          Reported user: <strong>{{ r.reportedUserName }}</strong> · {{ reasonLabel(r.reasonCode) }}
+        </p>
+        <p class="muted small">
+          Reviewed by {{ r.reviewedByName }} on {{ r.reviewedAt | date: 'medium' }}
+        </p>
+        <p class="report-note">{{ r.adminNote }}</p>
+      </div>
+    }
+  }
+
+  <!-- Blocked users -->
+  @if (tab() === 'blocked') {
+    @if (blocks().length === 0) {
+      <p class="muted">No blocked users.</p>
+    }
+    @for (b of blocks(); track b.blockId) {
+      <div class="card row-between">
+        <div>
+          <h2>{{ b.userName }}</h2>
+          <p class="muted small">
+            Blocked by {{ b.blockedByName }} on {{ b.blockedAt | date: 'medium' }}
+          </p>
+          <p class="report-note">{{ b.reason }}</p>
+        </div>
+        <button type="button" class="btn btn-secondary" (click)="openUnblock(b)">Unblock</button>
+      </div>
+    }
+  }
+</section>
+
+<!-- Administrator decision -->
+@if (reviewing(); as r) {
+  <div class="overlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="review-title">
+      <h2 id="review-title">Administrator decision</h2>
+      <p class="muted">{{ targetText(r) }} · reported user: {{ r.reportedUserName }}</p>
+
+      @if (dialogError()) {
+        <div class="alert alert-error" role="alert">{{ dialogError() }}</div>
+      }
+
+      @for (c of choices(); track c.value) {
+        <label class="choice">
+          <input type="radio" name="decision" [value]="c.value" [checked]="action() === c.value"
+                 (change)="action.set(c.value)" />
+          <span><strong>{{ c.label }}</strong><br /><span class="muted small">{{ c.help }}</span></span>
+        </label>
+      }
+
+      <div class="field">
+        <label for="review-note">Note (required)</label>
+        <textarea id="review-note" maxlength="500" [value]="note()"
+                  (input)="note.set($any($event.target).value)"></textarea>
+      </div>
+
+      <div class="row">
+        <button type="button" class="btn btn-primary" [disabled]="sending()" (click)="submitReview()">
+          {{ sending() ? 'Saving...' : 'Save decision' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="closeReview()">Cancel</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Unblock -->
+@if (unblocking(); as b) {
+  <div class="overlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="unblock-title">
+      <h2 id="unblock-title">Unblock {{ b.userName }}</h2>
+      <p class="muted">
+        The user can log in again and the offers hidden by the block are shown again.
+        Requests cancelled by the block stay cancelled.
+      </p>
+
+      @if (dialogError()) {
+        <div class="alert alert-error" role="alert">{{ dialogError() }}</div>
+      }
+
+      <div class="field">
+        <label for="unblock-reason">Reason for unblocking (required)</label>
+        <textarea id="unblock-reason" maxlength="500" [value]="unblockReason()"
+                  (input)="unblockReason.set($any($event.target).value)"></textarea>
+      </div>
+
+      <div class="row">
+        <button type="button" class="btn btn-primary" [disabled]="sending()" (click)="submitUnblock()">
+          {{ sending() ? 'Saving...' : 'Unblock' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="closeUnblock()">Cancel</button>
+      </div>
+    </div>
+  </div>
+}

@@ -6,6 +6,10 @@
     </div>
   </div>
 
+  @if (reportNotice) {
+    <div class="alert alert-success" role="status">{{ reportNotice }}</div>
+  }
+
   <div class="activity-tabs">
     <button [class.active]="activeTab() === 'sent'" (click)="switchTab('sent')">
       Sent Requests
@@ -42,6 +46,12 @@
                   {{ actionLabel(action) }}
                 </button>
               }
+              <button class="btn btn-secondary" (click)="openReport(request, false)">Report</button>
+              @if (canReportNoConfirmation(request)) {
+                <button class="btn btn-secondary" (click)="openReport(request, true)">
+                  Report no confirmation
+                </button>
+              }
             </div>
           </div>
         }
@@ -71,6 +81,12 @@
                   (click)="handleAction(request, action)"
                 >
                   {{ actionLabel(action) }}
+                </button>
+              }
+              <button class="btn btn-secondary" (click)="openReport(request, false)">Report</button>
+              @if (canReportNoConfirmation(request)) {
+                <button class="btn btn-secondary" (click)="openReport(request, true)">
+                  Report no confirmation
                 </button>
               }
             </div>
@@ -162,4 +178,15 @@
       </div>
     </div>
   </div>
+}
+
+@if (reportTarget(); as t) {
+  <app-report-dialog
+    type="REQUEST"
+    [targetId]="t.requestId"
+    [heading]="t.heading"
+    [noConfirmation]="t.noConfirmation"
+    (closed)="reportTarget.set(null)"
+    (reported)="onReported($event)"
+  />
 }

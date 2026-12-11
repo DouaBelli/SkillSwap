@@ -1,0 +1,47 @@
+<div class="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="report-title">
+    <h2 id="report-title">{{ heading() }}</h2>
+
+    @if (noConfirmation()) {
+      <p class="muted">
+        The student did not confirm the service after 7 days. The administrator will review it.
+        No credit is given automatically.
+      </p>
+    } @else {
+      <p class="muted">Tell the administrator what is wrong. Your report is private.</p>
+    }
+
+    @if (error()) {
+      <div class="alert alert-error" role="alert">{{ error() }}</div>
+    }
+
+    @if (!noConfirmation()) {
+      <div class="field">
+        <label for="report-reason">Reason</label>
+        <select id="report-reason" [value]="reason()" (change)="reason.set($any($event.target).value)">
+          <option value="">Choose a reason...</option>
+          @for (r of reasons; track r.code) {
+            <option [value]="r.code">{{ r.label }}</option>
+          }
+        </select>
+      </div>
+    }
+
+    <div class="field">
+      <label for="report-note">Note (optional)</label>
+      <textarea
+        id="report-note"
+        maxlength="500"
+        [value]="note()"
+        (input)="note.set($any($event.target).value)"
+      ></textarea>
+    </div>
+
+    <div class="row">
+      <button type="button" class="btn btn-primary" [disabled]="sending()" (click)="send()">
+        {{ sending() ? 'Sending...' : 'Send report' }}
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="closed.emit()">Cancel</button>
+    </div>
+  </div>
+</div>
