@@ -8,18 +8,26 @@ import { AuthApi } from '../../core/auth-api';
   selector: 'app-verify',
   imports: [FormsModule],
   template: `
-    <h1>Verify your email</h1>
-    <p>Enter the 6-digit code for {{ email }}.</p>
-    <form (ngSubmit)="submit()">
-      <input name="code" [(ngModel)]="code" maxlength="6" inputmode="numeric"
-             placeholder="000000" required />
-      @if (error()) { <p class="error">{{ error() }}</p> }
-      @if (info()) { <p class="success">{{ info() }}</p> }
-      <button type="submit" [disabled]="busy()">Verify</button>
-    </form>
-    <button type="button" (click)="resend()" [disabled]="wait() > 0">
-      {{ wait() > 0 ? 'Resend code in ' + wait() + 's' : 'Resend code' }}
-    </button>
+    <main class="auth-page">
+      <section class="auth-card">
+        <div class="auth-brand">SkillSwap</div>
+        <h1>Verify your email</h1>
+        <p class="auth-sub">Enter the 6-digit code for {{ email }}.</p>
+        <form (ngSubmit)="submit()">
+          <label class="auth-field auth-code"><span>Verification code</span>
+            <input name="code" [(ngModel)]="code" maxlength="6" inputmode="numeric" placeholder="000000" required />
+          </label>
+          @if (error()) { <p class="auth-alert error">{{ error() }}</p> }
+          @if (info()) { <p class="auth-alert success">{{ info() }}</p> }
+          <button type="submit" class="auth-btn" [disabled]="busy()">
+            {{ busy() ? 'Checking...' : 'Verify' }}
+          </button>
+        </form>
+        <button type="button" class="auth-btn secondary" (click)="resend()" [disabled]="wait() > 0">
+          {{ wait() > 0 ? 'Resend code in ' + wait() + 's' : 'Resend code' }}
+        </button>
+      </section>
+    </main>
   `,
 })
 export class Verify implements OnInit, OnDestroy {
@@ -38,7 +46,7 @@ export class Verify implements OnInit, OnDestroy {
   ngOnInit() {
     const q = this.route.snapshot.queryParamMap;
     this.email = q.get('email') ?? '';
-    if (q.get('new')) this.startWait(60); // a code was just sent
+    if (q.get('new')) this.startWait(60);
   }
 
   ngOnDestroy() { clearInterval(this.timer); }
