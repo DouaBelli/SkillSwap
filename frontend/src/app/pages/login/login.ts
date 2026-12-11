@@ -80,7 +80,8 @@ export class Login {
     this.api.login(this.email, this.password).subscribe({
       next: (r) => {
         this.session.setSession(r.token, r.fullName, r.role);
-        this.router.navigate([r.role === 'ADMIN' ? '/admin' : '/']);
+        this.busy.set(false);
+        this.router.navigate([r.role === 'ADMIN' ? '/admin' : '/offers']);
       },
       error: (e) => {
         if (e instanceof HttpErrorResponse && e.error?.message === 'NOT_VERIFIED') {

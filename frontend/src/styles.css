@@ -92,3 +92,37 @@
 .auth-links a:hover { text-decoration: underline; }
 .auth-code input { text-align: center; font-size: 1.5rem; letter-spacing: 0.4em; }
 @media (max-width: 480px) { .auth-card { padding: 28px 20px; border-radius: 16px; } }
+/* ===== Top menu ===== */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 12px 24px;
+  background: #fff;
+  border-bottom: 1px solid var(--blue-100);
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.08);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.topbar-brand { font-weight: 800; color: var(--blue-700); text-decoration: none; font-size: 1.1rem; }
+.topbar-links { display: flex; gap: 6px; flex: 1; flex-wrap: wrap; }
+.topbar-links a {
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: #334155;
+  text-decoration: none;
+  font-weight: 600;
+}
+.topbar-links a:hover { background: var(--blue-50); }
+.topbar-links a.active { background: var(--blue-100); color: var(--blue-700); }
+.topbar-user { display: flex; align-items: center; gap: 12px; font-size: 0.9rem; color: #475569; }
+.topbar-user button {
+  padding: 8px 14px;
+  border: 1.5px solid var(--blue-200);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--blue-700);
+  font-weight: 600;
+  cursor: pointer;
+}
+.topbar-user button:hover { background: var(--blue-600); color: #fff; border-color: var(--blue-600); }
+@media (max-width: 640px) { .topbar { flex-wrap: wrap; gap: 10px; padding: 10px 14px; } }

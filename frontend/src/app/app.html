@@ -1,1 +1,18 @@
+@if (session.isLoggedIn()) {
+  <header class="topbar">
+    <a class="topbar-brand" routerLink="/offers">SkillSwap</a>
+    <nav class="topbar-links">
+      <a routerLink="/offers" routerLinkActive="active">Offers</a>
+      <a routerLink="/my-activity" routerLinkActive="active">My activity</a>
+      <a routerLink="/credits" routerLinkActive="active">My credits</a>
+      @if (session.isAdmin()) {
+        <a routerLink="/admin" routerLinkActive="active">Admin</a>
+      }
+    </nav>
+    <div class="topbar-user">
+      <span>{{ session.userName() }}</span>
+      <button type="button" (click)="logout()">Log out</button>
+    </div>
+  </header>
+}
 <router-outlet />
