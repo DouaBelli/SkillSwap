@@ -5,3 +5,5 @@ spring.datasource.password=CHANGE_ME
 spring.jpa.hibernate.ddl-auto=validate
 spring.profiles.active=dev
 skillswap.email-domain=alexu.edu.eg
+# Secret key that signs the login token (at least 32 characters). Change it.
+skillswap.jwt-secret=CHANGE_ME_to_a_long_random_secret_of_at_least_32_characters

@@ -20,7 +20,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, String>> handleValidation(MethodArgumentNotValidException e) {
         String msg = e.getBindingResult().getFieldErrors().stream().findFirst()
-                .map(f -> f.getField() + " " + f.getDefaultMessage())
+                // the messages are full sentences ("The rating must be from 1 to 5 stars."),
+                // so they are shown as they are, without the field name in front
+                .map(f -> f.getDefaultMessage())
                 .orElse("Invalid data");
         return ResponseEntity.badRequest().body(Map.of("message", msg));
     }

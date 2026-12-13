@@ -300,3 +300,40 @@
 .star.filled {
   color: #f59e0b;
 }
+/* Milestone 3: reasons and rating on the card, character counter, busy buttons */
+
+.student-name a {
+  color: #7046c8;
+}
+
+.request-note {
+  color: #514b65;
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+
+.rating-stars {
+  color: #f59e0b;
+  letter-spacing: 2px;
+}
+
+.action-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cancel-dialog textarea + .char-count {
+  margin: -12px 0 16px;
+}
+
+.char-count {
+  text-align: right;
+  font-size: 12px;
+  color: #77748a;
+  margin-bottom: 16px;
+}
+
+.char-count.over {
+  color: #d94b55;
+  font-weight: 700;
+}

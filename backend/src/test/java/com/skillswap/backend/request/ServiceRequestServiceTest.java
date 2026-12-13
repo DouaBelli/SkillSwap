@@ -1,6 +1,7 @@
 package com.skillswap.backend.request;
 
 import com.skillswap.backend.request.RequestReadDao.OfferInfo;
+import jakarta.persistence.Column;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -14,18 +15,22 @@ import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
  * Tests of the request status flow. The repositories are backed by in-memory maps,
- * so these tests run without a database.
+ * so these tests run without a database. requests.flush() plays the database trigger
+ * trg_credit_on_confirm: it adds 1 credit for each newly CONFIRMED request.
  */
 class ServiceRequestServiceTest {
 
@@ -42,11 +47,13 @@ class ServiceRequestServiceTest {
     private final Map<Integer, ServiceRequest> requestStore = new HashMap<>();
     private final List<CreditTransaction> creditStore = new ArrayList<>();
     private ServiceRequestService service;
+    private ServiceRequestRepository requests;
+    private CreditTransactionRepository credits;
 
     @BeforeEach
     void setUp() {
-        ServiceRequestRepository requests = mock(ServiceRequestRepository.class);
-        CreditTransactionRepository credits = mock(CreditTransactionRepository.class);
+        requests = mock(ServiceRequestRepository.class);
+        credits = mock(CreditTransactionRepository.class);
         RequestReadDao dao = mock(RequestReadDao.class);
 
         when(requests.save(any(ServiceRequest.class))).thenAnswer(inv -> {
@@ -70,12 +77,14 @@ class ServiceRequestServiceTest {
                                     && statuses.contains(r.getStatus()));
                 });
 
-        when(credits.save(any(CreditTransaction.class))).thenAnswer(inv -> {
-            creditStore.add(inv.getArgument(0));
-            return inv.getArgument(0);
-        });
-        when(credits.existsByRequestId(anyInt())).thenAnswer(inv ->
-                creditStore.stream().anyMatch(c -> c.getRequestId().equals(inv.getArgument(0))));
+        // The database trigger: a CONFIRMED request gets exactly 1 credit (ON CONFLICT DO NOTHING)
+        doAnswer(inv -> {
+            requestStore.values().stream()
+                    .filter(r -> r.getStatus() == RequestStatus.CONFIRMED)
+                    .filter(r -> creditStore.stream().noneMatch(c -> c.getRequestId().equals(r.getId())))
+                    .forEach(r -> creditStore.add(new CreditTransaction(r.getId())));
+            return null;
+        }).when(requests).flush();
 
         when(dao.findOffer(anyInt())).thenAnswer(inv -> {
             int id = inv.getArgument(0);
@@ -98,15 +107,12 @@ class ServiceRequestServiceTest {
 
         r = service.accept(VOLUNTEER, r.getId());
         assertEquals(RequestStatus.ACCEPTED, r.getStatus());
-        assertNotNull(r.getAcceptedAt());
 
         r = service.markPerformed(VOLUNTEER, r.getId());
         assertEquals(RequestStatus.PERFORMED, r.getStatus());
-        assertNotNull(r.getPerformedAt());
 
         r = service.confirm(STUDENT, r.getId(), 5);
         assertEquals(RequestStatus.CONFIRMED, r.getStatus());
-        assertNotNull(r.getConfirmedAt());
         assertEquals((short) 5, r.getRating());
 
         assertEquals(1, creditStore.size());
@@ -273,6 +279,43 @@ class ServiceRequestServiceTest {
     @Test
     void unknownRequestIsNotFound() {
         assertError(HttpStatus.NOT_FOUND, () -> service.accept(VOLUNTEER, 777));
+    }
+
+    // ------------------------------------------------------------ Milestone 3 fixes
+
+    @Test
+    void stepTimesAreLeftToTheDatabase() throws Exception {
+        ServiceRequest r = performedRequest();
+        r = service.confirm(STUDENT, r.getId(), 4);
+        // The server sets no step time: the trigger fn_request_transition writes them
+        // and refuses any time sent by the server ("Could not accept request.").
+        assertNull(r.getAcceptedAt());
+        assertNull(r.getPerformedAt());
+        assertNull(r.getConfirmedAt());
+        for (String field : List.of("acceptedAt", "performedAt", "confirmedAt")) {
+            Column column = ServiceRequest.class.getDeclaredField(field).getAnnotation(Column.class);
+            assertEquals(false, column.insertable(), field + " must not be inserted by Hibernate");
+            assertEquals(false, column.updatable(), field + " must not be updated by Hibernate");
+        }
+        // Confirm saves the CONFIRMED status first; the database then creates the credit.
+        verify(requests, times(1)).flush();
+        verify(credits, never()).save(any(CreditTransaction.class));
+        assertEquals(1, creditStore.size());
+    }
+
+    @Test
+    void rejectAndCancelReasons_areAtMost500Characters() {
+        ServiceRequest a = service.create(STUDENT, OFFER, null);
+        assertError(HttpStatus.BAD_REQUEST, () -> service.reject(VOLUNTEER, a.getId(), "x".repeat(501)));
+        assertEquals(RequestStatus.PENDING, requestStore.get(a.getId()).getStatus());
+        service.reject(VOLUNTEER, a.getId(), "x".repeat(500));
+        assertEquals(RequestStatus.REJECTED, requestStore.get(a.getId()).getStatus());
+
+        ServiceRequest b = service.create(STUDENT, OFFER, null);
+        assertError(HttpStatus.BAD_REQUEST, () -> service.cancel(STUDENT, b.getId(), "y".repeat(501)));
+        assertEquals(RequestStatus.PENDING, requestStore.get(b.getId()).getStatus());
+        service.cancel(STUDENT, b.getId(), "y".repeat(500));
+        assertEquals(RequestStatus.CANCELLED, requestStore.get(b.getId()).getStatus());
     }
 
     //buttons shown on My activity

@@ -5,6 +5,7 @@ import com.skillswap.backend.offer.dto.OfferDtos.OfferView;
 import com.skillswap.backend.request.ApiException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 import org.springframework.http.HttpStatus;
 
 import java.util.Optional;
@@ -13,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -98,10 +100,14 @@ class OfferServiceTest {
 
     @Test
     void hiding_cancelsPendingRequests() {
-        when(dao.cancelPendingRequests(OFFER)).thenReturn(2);
+        // The database trigger cancels the pending requests as soon as the offer is hidden,
+        // so the service must count them BEFORE hiding (afterwards the count is always 0).
+        when(dao.countPendingRequests(OFFER)).thenReturn(2);
         var result = service.hide(VOLUNTEER, OFFER);
-        verify(dao).hide(OFFER);
-        verify(dao).cancelPendingRequests(OFFER);
+        InOrder order = inOrder(dao);
+        order.verify(dao).countPendingRequests(OFFER);
+        order.verify(dao).hide(OFFER);
+        order.verify(dao).cancelPendingRequests(OFFER);
         assertEquals("The offer is hidden. 2 pending request(s) were cancelled.", result.message());
     }
 

@@ -6,7 +6,6 @@ import com.skillswap.backend.request.dto.RequestDtos.RequestView;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -25,6 +24,8 @@ public class ServiceRequestService {
 
     private static final EnumSet<RequestStatus> OPEN = EnumSet.of(
             RequestStatus.PENDING, RequestStatus.ACCEPTED, RequestStatus.PERFORMED);
+
+    static final int MAX_REASON = 500;
 
     private final ServiceRequestRepository requests;
     private final CreditTransactionRepository credits;
@@ -70,8 +71,7 @@ public class ServiceRequestService {
         ServiceRequest r = lock(requestId);
         requireVolunteer(userId, r, "accept");
         requireStatus(r, RequestStatus.PENDING, "Only a pending request can be accepted.");
-        r.setStatus(RequestStatus.ACCEPTED);
-        r.setAcceptedAt(OffsetDateTime.now());
+        r.setStatus(RequestStatus.ACCEPTED);   // accepted_at is written by the database
         return requests.save(r);
     }
 
@@ -81,8 +81,10 @@ public class ServiceRequestService {
         ServiceRequest r = lock(requestId);
         requireVolunteer(userId, r, "reject");
         requireStatus(r, RequestStatus.PENDING, "Only a pending request can be rejected.");
+        String cleanReason = blankToNull(reason);
+        requireReasonLength(cleanReason);
         r.setStatus(RequestStatus.REJECTED);
-        r.setRejectReason(blankToNull(reason));
+        r.setRejectReason(cleanReason);
         return requests.save(r);
     }
 
@@ -92,8 +94,7 @@ public class ServiceRequestService {
         ServiceRequest r = lock(requestId);
         requireVolunteer(userId, r, "mark as performed");
         requireStatus(r, RequestStatus.ACCEPTED, "Only an accepted request can be marked as performed.");
-        r.setStatus(RequestStatus.PERFORMED);
-        r.setPerformedAt(OffsetDateTime.now());
+        r.setStatus(RequestStatus.PERFORMED);   // performed_at is written by the database
         return requests.save(r);
     }
 
@@ -114,16 +115,15 @@ public class ServiceRequestService {
             throw ApiException.badRequest("The rating must be from 1 to 5 stars.");
         }
 
-        r.setStatus(RequestStatus.CONFIRMED);
-        r.setConfirmedAt(OffsetDateTime.now());
+        r.setStatus(RequestStatus.CONFIRMED);   // confirmed_at is written by the database
         r.setRating(rating == null ? null : rating.shortValue());
         ServiceRequest saved = requests.save(r);
 
-        // Exactly one credit per request. The row lock above stops two confirms running
-        // at once, and UNIQUE(request_id) in the database is the last safety net.
-        if (!credits.existsByRequestId(saved.getId())) {
-            credits.save(new CreditTransaction(saved.getId()));
-        }
+        // Send the CONFIRMED status to the database now. Its trigger trg_credit_on_confirm then
+        // creates exactly 1 credit for the volunteer (and the certificates at 10, 25 and 50).
+        // The server never writes credits itself (NFR-6); the row lock above stops two confirms
+        // running at once, and UNIQUE(request_id) is the last safety net.
+        requests.flush();
         return saved;
     }
 
@@ -144,6 +144,7 @@ public class ServiceRequestService {
         if (cleanReason == null) {
             throw ApiException.badRequest("Please give a reason for cancelling.");
         }
+        requireReasonLength(cleanReason);
         r.setStatus(RequestStatus.CANCELLED);
         r.setCancelReason(cleanReason);
         return requests.save(r);
@@ -236,6 +237,13 @@ public class ServiceRequestService {
     private void requireActiveStudent(Integer userId) {
         if (!dao.isActiveStudent(userId)) {
             throw ApiException.forbidden("Only active student accounts can do this.");
+        }
+    }
+
+    /** Reject and cancel reasons: at most 500 characters (the screen shows a counter too). */
+    private static void requireReasonLength(String reason) {
+        if (reason != null && reason.length() > MAX_REASON) {
+            throw ApiException.badRequest("The reason can be at most " + MAX_REASON + " characters.");
         }
     }
 
