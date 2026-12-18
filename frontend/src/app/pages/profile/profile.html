@@ -1,0 +1,65 @@
+<section class="page">
+  <a routerLink="/offers">&larr; Back to offers</a>
+
+  @if (notice()) {
+    <div class="alert alert-success" role="status">{{ notice() }}</div>
+  }
+  @if (error()) {
+    <div class="alert alert-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <p class="muted">Loading profile...</p>
+  } @else if (profile(); as p) {
+    <div class="card">
+      <h1>{{ p.fullName }}</h1>
+      <p class="muted">{{ p.department }} &middot; Year {{ p.yearOfStudy }}</p>
+
+      <div class="row profile-stats">
+        <div class="card profile-stat">
+          <strong>{{ p.totalCredits }}</strong>
+          <span class="muted small">{{ p.totalCredits === 1 ? 'credit' : 'credits' }} earned</span>
+        </div>
+        <div class="card profile-stat">
+          @if (p.averageRating !== null) {
+            <strong>{{ p.averageRating | number: '1.1-1' }} &#9733;</strong>
+            <span class="muted small">average of {{ p.ratingCount }} ratings</span>
+          } @else {
+            <strong>&ndash;</strong>
+            <span class="muted small">rating shown after 3 ratings</span>
+          }
+        </div>
+        <div class="card profile-stat">
+          <strong>{{ p.activeOffers }}</strong>
+          <span class="muted small">active {{ p.activeOffers === 1 ? 'offer' : 'offers' }}</span>
+        </div>
+      </div>
+
+      @if (p.mine) {
+        <p class="muted small">This is your profile. Other students see it like this; your e-mail is never shown.</p>
+      } @else if (canReport(p)) {
+        <button type="button" class="btn btn-secondary" (click)="showReport.set(true)">Report user</button>
+      }
+    </div>
+
+    <h2>Active offers</h2>
+    @for (o of p.offers; track o.offerId) {
+      <div class="card row-between">
+        <a [routerLink]="['/offers', o.offerId]">{{ o.title }}</a>
+        <span class="tag">{{ o.categoryName }}</span>
+      </div>
+    } @empty {
+      <p class="muted">No active offers.</p>
+    }
+
+    @if (showReport()) {
+      <app-report-dialog
+        type="USER"
+        [targetId]="p.userId"
+        [heading]="'Report ' + p.fullName"
+        (closed)="showReport.set(false)"
+        (reported)="onReported($event)"
+      />
+    }
+  }
+</section>

@@ -27,10 +27,10 @@ public class ServiceRequest {
     @Column(name = "request_id")
     private Integer id;
 
-    @Column(name = "offer_id", nullable = false)
+    @Column(name = "offer_id", nullable = false, updatable = false)
     private Integer offerId;
 
-    @Column(name = "requester_id", nullable = false)
+    @Column(name = "requester_id", nullable = false, updatable = false)
     private Integer requesterId;
 
     @Column(name = "message", columnDefinition = "text")
@@ -49,16 +49,18 @@ public class ServiceRequest {
     @Column(name = "cancel_reason", columnDefinition = "text")
     private String cancelReason;
 
-    @Column(name = "created_at", nullable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 
-    @Column(name = "accepted_at")
+    // The three step times are written only by the database (trigger fn_request_transition),
+    // which refuses any value sent by the server. Hibernate therefore never writes them.
+    @Column(name = "accepted_at", insertable = false, updatable = false)
     private OffsetDateTime acceptedAt;
 
-    @Column(name = "performed_at")
+    @Column(name = "performed_at", insertable = false, updatable = false)
     private OffsetDateTime performedAt;
 
-    @Column(name = "confirmed_at")
+    @Column(name = "confirmed_at", insertable = false, updatable = false)
     private OffsetDateTime confirmedAt;
 
     protected ServiceRequest() {
@@ -94,9 +96,6 @@ public class ServiceRequest {
     public void setCancelReason(String cancelReason) { this.cancelReason = cancelReason; }
     public OffsetDateTime getCreatedAt() { return createdAt; }
     public OffsetDateTime getAcceptedAt() { return acceptedAt; }
-    public void setAcceptedAt(OffsetDateTime acceptedAt) { this.acceptedAt = acceptedAt; }
     public OffsetDateTime getPerformedAt() { return performedAt; }
-    public void setPerformedAt(OffsetDateTime performedAt) { this.performedAt = performedAt; }
     public OffsetDateTime getConfirmedAt() { return confirmedAt; }
-    public void setConfirmedAt(OffsetDateTime confirmedAt) { this.confirmedAt = confirmedAt; }
 }

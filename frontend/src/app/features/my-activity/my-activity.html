@@ -6,41 +6,62 @@
     </div>
   </div>
 
-  @if (reportNotice) {
-    <div class="alert alert-success" role="status">{{ reportNotice }}</div>
+  @if (successMessage()) {
+    <div class="alert alert-success" role="status">{{ successMessage() }}</div>
+  }
+  @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">{{ errorMessage() }}</div>
   }
 
   <div class="activity-tabs">
     <button [class.active]="activeTab() === 'sent'" (click)="switchTab('sent')">
-      Sent Requests
+      Sent Requests ({{ sentRequests().length }})
     </button>
 
     <button [class.active]="activeTab() === 'received'" (click)="switchTab('received')">
-      Received Requests
+      Received Requests ({{ receivedRequests().length }})
     </button>
   </div>
 
   <div class="activity-content">
-    @if (activeTab() === 'sent') {
+    @if (loading()) {
+      <p class="muted">Loading your requests...</p>
+    } @else {
       <div class="requests-list">
-        @for (request of sentRequests; track request.requestId) {
+        @for (request of activeTab() === 'sent' ? sentRequests() : receivedRequests(); track request.requestId) {
           <div class="request-card">
             <div class="request-header">
               <h2>{{ request.offerTitle }}</h2>
               <span class="status">{{ request.status }}</span>
             </div>
 
-            <p class="student-name">Volunteer: {{ request.studentName }}</p>
-
-            <p class="request-message">
-              {{ request.message }}
+            <p class="student-name">
+              {{ request.role === 'REQUESTER' ? 'Volunteer' : 'Requester' }}:
+              <a [routerLink]="['/profile', request.otherId]">{{ request.otherName }}</a>
             </p>
+
+            @if (request.message) {
+              <p class="request-message">{{ request.message }}</p>
+            }
+            @if (request.rejectReason) {
+              <p class="request-note"><strong>Reject reason:</strong> {{ request.rejectReason }}</p>
+            }
+            @if (request.cancelReason) {
+              <p class="request-note"><strong>Cancel reason:</strong> {{ request.cancelReason }}</p>
+            }
+            @if (request.rating) {
+              <p class="request-note">
+                <strong>Your rating:</strong>
+                <span class="rating-stars" [attr.aria-label]="request.rating + ' of 5 stars'">{{ starsText(request.rating) }}</span>
+              </p>
+            }
 
             <div class="request-actions">
               @for (action of request.actions; track action) {
                 <button
                   class="action-button"
                   [ngClass]="actionClass(action)"
+                  [disabled]="busyId() === request.requestId"
                   (click)="handleAction(request, action)"
                 >
                   {{ actionLabel(action) }}
@@ -54,43 +75,14 @@
               }
             </div>
           </div>
-        }
-      </div>
-    }
-
-    @if (activeTab() === 'received') {
-      <div class="requests-list">
-        @for (request of receivedRequests; track request.requestId) {
-          <div class="request-card">
-            <div class="request-header">
-              <h2>{{ request.offerTitle }}</h2>
-              <span class="status">{{ request.status }}</span>
-            </div>
-
-            <p class="student-name">Requester: {{ request.studentName }}</p>
-
-            <p class="request-message">
-              {{ request.message }}
-            </p>
-
-            <div class="request-actions">
-              @for (action of request.actions; track action) {
-                <button
-                  class="action-button"
-                  [ngClass]="actionClass(action)"
-                  (click)="handleAction(request, action)"
-                >
-                  {{ actionLabel(action) }}
-                </button>
-              }
-              <button class="btn btn-secondary" (click)="openReport(request, false)">Report</button>
-              @if (canReportNoConfirmation(request)) {
-                <button class="btn btn-secondary" (click)="openReport(request, true)">
-                  Report no confirmation
-                </button>
-              }
-            </div>
-          </div>
+        } @empty {
+          <p class="muted">
+            @if (activeTab() === 'sent') {
+              You have not asked for help yet. Open an offer and press Request help.
+            } @else {
+              Nobody asked for your help yet. Requests on your offers appear here.
+            }
+          </p>
         }
       </div>
     }
@@ -99,29 +91,37 @@
 
 @if (showCancelDialog()) {
   <div class="dialog-overlay">
-    <div class="cancel-dialog">
-      <h2>Cancel Request</h2>
+    <div class="cancel-dialog" role="dialog" aria-modal="true" aria-labelledby="cancel-title">
+      <h2 id="cancel-title">Cancel Request</h2>
 
       <p>Please tell us why you want to cancel this request.</p>
 
+      @if (dialogError()) {
+        <div class="alert alert-error" role="alert">{{ dialogError() }}</div>
+      }
+
       <textarea
-        [(ngModel)]="cancelReason"
+        aria-label="Reason for cancelling"
+        [value]="cancelReason()"
+        (input)="cancelReason.set($any($event.target).value)"
         placeholder="Enter your reason..."
         rows="4"
-        maxlength="500"
+        [attr.maxlength]="maxReason"
         required
-      >
-      </textarea>
+      ></textarea>
+      <div class="char-count" [class.over]="cancelReason().length > maxReason">
+        {{ cancelReason().length }} / {{ maxReason }}
+      </div>
 
       <div class="dialog-actions">
         <button class="cancel-button" (click)="closeCancelDialog()">Go Back</button>
 
         <button
           class="confirm-button"
-          [disabled]="submitting || !cancelReason.trim() || cancelReason.trim().length > 500"
+          [disabled]="submitting() || !!cancelError()"
           (click)="confirmCancel()"
         >
-          Confirm Cancellation
+          {{ submitting() ? 'Sending...' : 'Confirm Cancellation' }}
         </button>
       </div>
     </div>
@@ -130,22 +130,36 @@
 
 @if (showRejectDialog()) {
   <div class="dialog-overlay">
-    <div class="cancel-dialog">
-      <h2>Reject Request</h2>
+    <div class="cancel-dialog" role="dialog" aria-modal="true" aria-labelledby="reject-title">
+      <h2 id="reject-title">Reject Request</h2>
 
       <p>You can tell the student why (optional).</p>
 
+      @if (dialogError()) {
+        <div class="alert alert-error" role="alert">{{ dialogError() }}</div>
+      }
+
       <textarea
-        [(ngModel)]="rejectReason"
+        aria-label="Reason for rejecting (optional)"
+        [value]="rejectReason()"
+        (input)="rejectReason.set($any($event.target).value)"
         placeholder="Reason (optional)..."
         rows="4"
-        maxlength="500"
-      >
-      </textarea>
+        [attr.maxlength]="maxReason"
+      ></textarea>
+      <div class="char-count" [class.over]="rejectReason().length > maxReason">
+        {{ rejectReason().length }} / {{ maxReason }}
+      </div>
 
-      <div class="dialog-actions"><button class="confirm-button" [disabled]="submitting" (click)="submitReject()">Reject Request</button>
+      <div class="dialog-actions">
         <button class="cancel-button" (click)="closeRejectDialog()">Go Back</button>
-        
+        <button
+          class="confirm-button"
+          [disabled]="submitting() || !!rejectError()"
+          (click)="submitReject()"
+        >
+          {{ submitting() ? 'Sending...' : 'Reject Request' }}
+        </button>
       </div>
     </div>
   </div>
@@ -153,28 +167,37 @@
 
 @if (showConfirmDialog()) {
   <div class="dialog-overlay">
-    <div class="cancel-dialog">
-      <h2>Confirm Service</h2>
+    <div class="cancel-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <h2 id="confirm-title">Confirm Service</h2>
 
-      <p>Rate the help you received (optional).</p>
+      <p>Confirm only if you really received the help. The volunteer gets 1 credit.</p>
+      <p>Rate the help you received (optional, 1 to 5 stars).</p>
+
+      @if (dialogError()) {
+        <div class="alert alert-error" role="alert">{{ dialogError() }}</div>
+      }
 
       <div class="star-row" role="group" aria-label="Rating">
         @for (n of stars; track n) {
           <button
             type="button"
             class="star"
-            [class.filled]="n <= rating"
+            [class.filled]="n <= rating()"
             [attr.aria-label]="n + ' star' + (n > 1 ? 's' : '')"
+            [attr.aria-pressed]="n === rating()"
             (click)="setRating(n)"
           >
             &#9733;
           </button>
         }
       </div>
+      <div class="char-count">{{ rating() > 0 ? rating() + ' / 5' : 'No rating' }}</div>
 
       <div class="dialog-actions">
         <button class="cancel-button" (click)="closeConfirmDialog()">Go Back</button>
-        <button class="confirm-button" [disabled]="submitting" (click)="submitConfirm()">Confirm Service</button>
+        <button class="confirm-button" [disabled]="submitting()" (click)="submitConfirm()">
+          {{ submitting() ? 'Sending...' : 'Confirm Service' }}
+        </button>
       </div>
     </div>
   </div>

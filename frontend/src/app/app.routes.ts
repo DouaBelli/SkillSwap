@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 
 import { authGuard } from './core/auth.guard';
 import { adminGuard } from './core/admin.guard';
+import { studentGuard } from './core/student.guard';
 
 import { BrowseOffers } from './pages/browse-offers/browse-offers';
 import { OfferDetails } from './pages/offer-details/offer-details';
@@ -16,6 +17,7 @@ import { ResetPassword } from './pages/reset-password/reset-password';
 import { MyActivity } from './features/my-activity/my-activity';
 import { MyCredits } from './pages/my-credits/my-credits';
 import { AdminReports } from './pages/admin-reports/admin-reports';
+import { Profile } from './pages/profile/profile';
 
 
 export const routes: Routes = [
@@ -36,10 +38,9 @@ export const routes: Routes = [
   // My Activity 
   { path: 'my-activity', component: MyActivity, canActivate: [authGuard] },
   
-  // Screens still to be built (replace Placeholder with the real component later)
-  { path: 'credits', component: MyCredits, canActivate: [authGuard] },
-  { path: 'profile/:id', component: Placeholder, canActivate: [authGuard],
-    data: { title: 'Profile', owner: 'Person 1' } },
+  // Credits (students only: the administrator is sent to /admin), profile, administrator
+  { path: 'credits', component: MyCredits, canActivate: [studentGuard] },
+  { path: 'profile/:id', component: Profile, canActivate: [authGuard] },
   { path: 'admin', component: AdminReports, canActivate: [adminGuard] },
 
   // Anything else

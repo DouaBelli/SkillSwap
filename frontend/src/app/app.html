@@ -4,9 +4,11 @@
     <nav class="topbar-links">
       <a routerLink="/offers" routerLinkActive="active">Offers</a>
       <a routerLink="/my-activity" routerLinkActive="active">My activity</a>
-      <a routerLink="/credits" routerLinkActive="active">My credits</a>
       @if (session.isAdmin()) {
         <a routerLink="/admin" routerLinkActive="active">Admin</a>
+      } @else {
+        <!-- only students have credits; the administrator has none -->
+        <a routerLink="/credits" routerLinkActive="active">My credits</a>
       }
     </nav>
     <div class="topbar-user">
