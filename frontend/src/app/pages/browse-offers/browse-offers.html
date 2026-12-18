@@ -1,7 +1,9 @@
 <section class="page">
   <div class="row-between">
     <h1>Browse offers</h1>
-    <a class="btn btn-primary" routerLink="/offers/new">Post an offer</a>
+    @if (!session.isAdmin()) {
+      <a class="btn btn-primary" routerLink="/offers/new">Post an offer</a>
+    }
   </div>
 
   <div class="filters card">

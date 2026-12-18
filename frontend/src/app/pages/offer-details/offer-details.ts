@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { errorMessage } from '../../core/api';
+import { Session } from '../../core/session';
 import { OfferApi } from '../../offers/offer-api';
 import { OfferView } from '../../offers/offer-models';
 import { ReportType } from '../../reports/report-api';
@@ -15,6 +16,7 @@ import { ReportDialog } from '../../shared/report-dialog/report-dialog';
 })
 export class OfferDetails {
   private readonly api = inject(OfferApi);
+  protected readonly session = inject(Session);
   private readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
 
   protected readonly offer = signal<OfferView | null>(null);

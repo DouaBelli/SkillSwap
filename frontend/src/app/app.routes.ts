@@ -44,5 +44,5 @@ export const routes: Routes = [
   { path: 'admin', component: AdminReports, canActivate: [adminGuard] },
 
   // Anything else
-  { path: '**', component: Placeholder, data: { title: 'Page not found', owner: 'nobody' } },
+  { path: '**', component: Placeholder, data: { title: 'Page not found' } },
 ];

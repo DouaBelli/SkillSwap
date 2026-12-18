@@ -1,21 +1,18 @@
 import { Component, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
-/**
- * Temporary page for screens that belong to someone else.
- * Whoever builds the real screen replaces the route in app.routes.ts.
- */
+/** Shown for every address that does not exist. */
 @Component({
   selector: 'app-placeholder',
+  imports: [RouterLink],
   template: `
     <section class="page">
       <h1>{{ title }}</h1>
-      <p class="muted">This screen is not built yet. Owner: {{ owner }}.</p>
+      <p class="muted">This address does not exist. <a routerLink="/offers">Back to offers</a></p>
     </section>
   `,
 })
 export class Placeholder {
   private readonly route = inject(ActivatedRoute);
-  protected readonly title: string = this.route.snapshot.data['title'] ?? 'Coming soon';
-  protected readonly owner: string = this.route.snapshot.data['owner'] ?? 'the team';
+  protected readonly title: string = this.route.snapshot.data['title'] ?? 'Page not found';
 }

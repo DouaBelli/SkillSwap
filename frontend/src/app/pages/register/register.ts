@@ -60,7 +60,12 @@ export class Register implements OnInit {
 
   ngOnInit() {
     this.api.departments().subscribe({
-      next: (d) => this.departments.set(d),
+      next: (d) => {
+        this.departments.set(d);
+        if (d.length === 0) {
+          this.error.set('The department list is empty. Run database/skillswap_schema.sql on the database first.');
+        }
+      },
       error: (e) => this.error.set(errorMessage(e)),
     });
   }

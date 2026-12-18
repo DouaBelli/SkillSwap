@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { Subject, catchError, debounceTime, of, switchMap, tap } from 'rxjs';
 import { Option, errorMessage } from '../../core/api';
+import { Session } from '../../core/session';
 import { OfferApi } from '../../offers/offer-api';
 import { OfferView } from '../../offers/offer-models';
 
@@ -16,6 +17,7 @@ import { OfferView } from '../../offers/offer-models';
 })
 export class BrowseOffers {
   private readonly api = inject(OfferApi);
+  protected readonly session = inject(Session);
 
   protected readonly offers = signal<OfferView[]>([]);
   protected readonly categories = signal<Option[]>([]);
